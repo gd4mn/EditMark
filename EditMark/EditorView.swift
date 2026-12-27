@@ -17,6 +17,13 @@ struct EditorView: View {
     // a selection yet.
     @State private var selection: TextSelection?
 
+    /// Where the document is saved, or nil if it never has been. A plain
+    /// `let`: the DocumentGroup passes a new value whenever it changes.
+    let fileURL: URL?
+
+    /// The message to show when rebuilding the entries list fails.
+    @State private var rebuildError: String?
+
     var body: some View {
         // `$document.text` and `$selection` are bindings, so the editor can
         // both show these values and change them as the user types.
@@ -34,6 +41,53 @@ struct EditorView: View {
             // Makes `apply` available to the Format menu (FormatCommands.swift)
             // while this window is the active one.
             .focusedSceneValue(\.formatAction, apply)
+            // Offer File ▸ Rebuild Entries List, only once the file is saved.
+            .focusedSceneValue(\.rebuildEntriesAction, rebuildAction)
+            // `.task(id:)` runs this code when the window appears, and again
+            // whenever `fileURL` changes: after the first save, Save As, or a
+            // rename. That is when the file needs adding to the entries list.
+            .task(id: fileURL) {
+                if let fileURL {
+                    // `try?` ignores errors: if the README can't be updated,
+                    // saving the document itself still worked.
+                    try? EntriesList.add(fileURL)
+                }
+            }
+            // Shows `rebuildError` in an alert while it isn't nil.
+            .alert("Couldn't rebuild the entries list", isPresented: showingRebuildError) {
+                Button("OK") {}
+            } message: {
+                Text(rebuildError ?? "")
+            }
+    }
+
+    /// The rebuild command, or nil (menu item disabled) until the file has
+    /// been saved somewhere.
+    private var rebuildAction: (() -> Void)? {
+        fileURL == nil ? nil : { rebuildEntries() }
+    }
+
+    /// A binding that is true while there is an error to show. Closing the
+    /// alert sets it to false, which clears the error.
+    private var showingRebuildError: Binding<Bool> {
+        Binding(
+            get: { rebuildError != nil },
+            set: { isShowing in
+                if !isShowing { rebuildError = nil }
+            }
+        )
+    }
+
+    /// Rewrites the README in this document's folder from the files there.
+    func rebuildEntries() {
+        guard let fileURL else { return }
+        // `do`/`catch` runs code that can throw, and handles any error. Inside
+        // `catch`, the error is available as `error`.
+        do {
+            try EntriesList.rebuild(in: fileURL.deletingLastPathComponent())
+        } catch {
+            rebuildError = error.localizedDescription
+        }
     }
 
     /// Toggles `marker` around the current selection.

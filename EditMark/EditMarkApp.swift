@@ -31,11 +31,15 @@ struct EditMarkApp: App {
             // `file.$document` is a binding: a two-way connection to the
             // document. When the editor changes the text through it, the
             // DocumentGroup knows the document has unsaved changes.
-            EditorView(document: file.$document)
+            // `file.fileURL` is where the document is saved, or nil while it
+            // has never been saved.
+            EditorView(document: file.$document, fileURL: file.fileURL)
         }
-        // Adds the Bold, Italic and Underline items to the Format menu.
+        // Adds Bold, Italic and Underline to the Format menu, and
+        // Rebuild Entries List to the File menu.
         .commands {
             FormatCommands()
+            EntriesCommands()
         }
     }
 }

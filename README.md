@@ -15,6 +15,22 @@ plain text, and helps with exactly three kinds of formatting:
 Markdown has no underline of its own, so EditMark uses the HTML `<u>` tag,
 which other Markdown apps understand.
 
+## Entries lists
+
+EditMark can keep a list of links in a folder's `README.md`, for a folder of
+dated entries such as a blog. Put this line in the README:
+
+```markdown
+<!-- editmark:entries -->
+```
+
+Each time a file in that folder is saved for the first time (or opened, or
+renamed), EditMark adds a link to it just below that line, newest first. The
+link opens the file's raw text on GitHub. **File ▸ Rebuild Entries List**
+rewrites the whole list from the folder's Markdown files, for example after
+the README was erased. It refuses to replace a README that has other content
+but no marker.
+
 ## Reading order
 
 1. `EditMark/EditMarkApp.swift`: where the app starts.
@@ -22,7 +38,8 @@ which other Markdown apps understand.
 3. `EditMark/EditorView.swift`: the window's contents and toolbar.
 4. `EditMark/FormatCommands.swift`: the Format menu and its shortcuts.
 5. `EditMark/Formatting.swift`: the logic that adds and removes markers.
-6. `EditMarkTests/`: tests, written with Swift Testing.
+6. `EditMark/EntriesList.swift` and `EntriesCommands.swift`: the README entries list.
+7. `EditMarkTests/`: tests, written with Swift Testing.
 
 ## Building
 
