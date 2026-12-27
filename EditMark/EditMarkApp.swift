@@ -1,0 +1,36 @@
+// The app's entry point. Start reading here.
+//
+// `import SwiftUI` brings in Apple's framework for building user interfaces
+// by describing them, rather than by creating and wiring up views by hand.
+import SwiftUI
+
+// `@main` tells Swift that this type is where the program starts. There is
+// no `main()` function to write: SwiftUI runs the app for us.
+//
+// `struct EditMarkApp: App` declares a struct (a value type, like a record)
+// that conforms to the `App` protocol. A protocol is a list of requirements;
+// `App` requires one thing, the `body` property below.
+@main
+struct EditMarkApp: App {
+
+    // `var body: some Scene` is a computed property: it runs this code each
+    // time SwiftUI asks for it. `some Scene` means "one specific kind of
+    // Scene, which the compiler works out", so we don't have to spell out
+    // its long type name.
+    var body: some Scene {
+
+        // A DocumentGroup gives us a document-based app for free: File ▸ New,
+        // Open, Save, the recent-files list, window tabs, the "edited" dot
+        // and undo. Each window holds one MarkdownDocument.
+        //
+        // The part in braces is a closure, a function without a name. SwiftUI
+        // calls it to build the content of each new window, and passes it
+        // `file`, which holds that window's document.
+        DocumentGroup(newDocument: MarkdownDocument()) { file in
+            // `file.$document` is a binding: a two-way connection to the
+            // document. When the editor changes the text through it, the
+            // DocumentGroup knows the document has unsaved changes.
+            EditorView(document: file.$document)
+        }
+    }
+}
