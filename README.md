@@ -17,19 +17,25 @@ which other Markdown apps understand.
 
 ## Entries lists
 
-EditMark can keep a list of links in a folder's `README.md`, for a folder of
-dated entries such as a blog. Put this line in the README:
+EditMark can keep a list of links in a folder's `index.html`, for a folder of
+dated entries such as a blog. Design the page however you like, and put this
+line inside a list (`<ul>`) where the entries should go:
 
-```markdown
-<!-- editmark:entries -->
+```html
+<ul>
+  <!-- editmark:entries -->
+</ul>
 ```
 
 Each time a file in that folder is saved for the first time (or opened, or
-renamed), EditMark adds a link to it just below that line, newest first. The
-link opens the file's raw text on GitHub. **File ▸ Rebuild Entries List**
-rewrites the whole list from the folder's Markdown files, for example after
-the README was erased. It refuses to replace a README that has other content
-but no marker.
+renamed), EditMark adds `<li><a href="name.md">name.md</a></li>` just below
+that line, newest first. On a web server a `.md` file is served as plain
+text, so the link opens the raw text.
+
+**File ▸ Rebuild Entries List** replaces just the `<li>` lines below the
+marker with a fresh list of the folder's Markdown files, and leaves the rest
+of your design alone. If `index.html` is missing or empty, it makes a plain
+page with the list. It refuses to touch a page that has no marker.
 
 ## Reading order
 
@@ -38,7 +44,7 @@ but no marker.
 3. `EditMark/EditorView.swift`: the window's contents and toolbar.
 4. `EditMark/FormatCommands.swift`: the Format menu and its shortcuts.
 5. `EditMark/Formatting.swift`: the logic that adds and removes markers.
-6. `EditMark/EntriesList.swift` and `EntriesCommands.swift`: the README entries list.
+6. `EditMark/EntriesList.swift` and `EntriesCommands.swift`: the index.html entries list.
 7. `EditMarkTests/`: tests, written with Swift Testing.
 
 ## Building

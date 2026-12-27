@@ -48,7 +48,7 @@ struct EditorView: View {
             // rename. That is when the file needs adding to the entries list.
             .task(id: fileURL) {
                 if let fileURL {
-                    // `try?` ignores errors: if the README can't be updated,
+                    // `try?` ignores errors: if index.html can't be updated,
                     // saving the document itself still worked.
                     try? EntriesList.add(fileURL)
                 }
@@ -78,7 +78,7 @@ struct EditorView: View {
         )
     }
 
-    /// Rewrites the README in this document's folder from the files there.
+    /// Rebuilds the entries list in the index.html of this document's folder.
     func rebuildEntries() {
         guard let fileURL else { return }
         // `do`/`catch` runs code that can throw, and handles any error. Inside
