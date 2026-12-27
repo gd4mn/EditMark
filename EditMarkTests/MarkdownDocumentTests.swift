@@ -28,4 +28,19 @@ struct MarkdownDocumentTests {
             try MarkdownDocument.decode(Data([0xFF, 0xFE, 0xFD]))
         }
     }
+
+    @Test("Saving adds a newline at the end")
+    func encodeAddsFinalNewline() {
+        #expect(MarkdownDocument.encode("Hello **you**") == Data("Hello **you**\n".utf8))
+    }
+
+    @Test("Saving doesn't add a second newline")
+    func encodeKeepsExistingNewline() {
+        #expect(MarkdownDocument.encode("Hello\n") == Data("Hello\n".utf8))
+    }
+
+    @Test("An empty document saves as an empty file")
+    func encodeEmpty() {
+        #expect(MarkdownDocument.encode("") == Data())
+    }
 }

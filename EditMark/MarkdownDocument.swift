@@ -47,7 +47,20 @@ struct MarkdownDocument: FileDocument {
 
     // FileDocument requirement: turn the document back into a file.
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: Data(text.utf8))
+        FileWrapper(regularFileWithContents: Self.encode(text))
+    }
+
+    // Turns the text into the bytes that get saved. Text files traditionally
+    // end with a newline, and tools like Git complain when one is missing,
+    // so we add it if needed. Only the saved file changes: the text in the
+    // window stays exactly as typed.
+    static func encode(_ text: String) -> Data {
+        // `isEmpty` and `hasSuffix` are built into String. `||` means "or",
+        // and `!` means "not".
+        if text.isEmpty || text.hasSuffix("\n") {
+            return Data(text.utf8)
+        }
+        return Data((text + "\n").utf8)
     }
 
     // Turns the raw bytes of a file into text. It is a separate function so
