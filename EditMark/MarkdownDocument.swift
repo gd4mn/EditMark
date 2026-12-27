@@ -37,7 +37,8 @@ struct MarkdownDocument: FileDocument {
     init(configuration: ReadConfiguration) throws {
         // `guard ... else` checks a condition and leaves early if it fails.
         // `let data = ...` unwraps an optional: `regularFileContents` is
-        // `Data?`, meaning it may be nil (no contents).
+        // `Data?`, meaning it may be nil. It is nil when the item isn't a
+        // plain file (a folder, say); an empty file gives empty Data.
         guard let data = configuration.file.regularFileContents else {
             throw CocoaError(.fileReadCorruptFile)
         }

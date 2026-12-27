@@ -9,7 +9,8 @@ import SwiftUI
 //
 // `struct EditMarkApp: App` declares a struct (a value type, like a record)
 // that conforms to the `App` protocol. A protocol is a list of requirements;
-// `App` requires one thing, the `body` property below.
+// the one we must write ourselves is the `body` property below. (`App` also
+// needs an `init()`, which Swift writes for us.)
 @main
 struct EditMarkApp: App {
 

@@ -59,6 +59,10 @@ struct Edit {
 /// - With an empty selection (just a cursor), an empty pair of markers is
 ///   inserted with the cursor between them.
 func toggle(_ marker: Marker, in text: String, selection: Range<String.Index>) -> Edit {
+    // Keep the selection inside the text. Right after an undo the editor can
+    // briefly report a selection made for a longer text, and using it as is
+    // would crash. `clamped(to:)` trims a range to fit inside another.
+    let selection = selection.clamped(to: text.startIndex..<text.endIndex)
     let selected = text[selection]
 
     // Case 1: the selection includes the markers, as in `**word**`.
@@ -129,13 +133,17 @@ private func replace(_ range: Range<String.Index>, in text: String,
                      before: String, middle: Substring, after: String) -> Edit {
     let head = text[..<range.lowerBound]
     let tail = text[range.upperBound...]
-    // `+` joins strings. A Substring is a view into another string, so
-    // String(...) turns the pieces into one new, independent String.
+    // `+` joins strings, but both sides must be the same type. `head`,
+    // `middle` and `tail` are Substrings (views into another string), so
+    // String(...) turns them into Strings first.
     let newText = String(head) + before + String(middle) + after + String(tail)
 
     // Indices from the old text don't work in the new one, so we find the
-    // selection again by counting characters from the start.
-    let selectionStart = newText.index(newText.startIndex, offsetBy: head.count + before.count)
-    let selectionEnd = newText.index(selectionStart, offsetBy: middle.count)
+    // selection again by counting from the start. We count UTF-8 bytes
+    // (`.utf8`), not characters: joining strings can merge two characters
+    // into one (🇺 + 🇸 becomes the single flag 🇺🇸), which would throw a
+    // character count off, but the bytes stay exactly the same.
+    let selectionStart = newText.utf8.index(newText.startIndex, offsetBy: head.utf8.count + before.utf8.count)
+    let selectionEnd = newText.utf8.index(selectionStart, offsetBy: middle.utf8.count)
     return Edit(text: newText, selection: selectionStart..<selectionEnd)
 }

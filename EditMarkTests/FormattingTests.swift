@@ -115,6 +115,35 @@ struct FormattingTests {
         #expect(apply(.italic, "x café 👋🏽 y", selecting: "café 👋🏽") == ("x *café 👋🏽* y", "café 👋🏽"))
     }
 
+    @Test func unwrapThatMergesCharactersDoesNotCrash() {
+        // 🇺 and 🇸 are two characters apart, but one flag (🇺🇸) once the
+        // stars between them are gone.
+        let text = "🇺**🇸**"
+        let edit = toggle(.bold, in: text, selection: text.range(of: "🇸")!)
+        #expect(edit.text == "🇺🇸")
+    }
+
+    @Test func wrapSelectionStartingWithModifierKeepsSelection() {
+        // A skin-tone modifier on its own sticks to whatever comes before it.
+        let text = "a 🏽 b"
+        // Find the modifier by Unicode scalar: searching for it as a
+        // Character doesn't work, since it isn't a whole character here.
+        let start = text.unicodeScalars.firstIndex(of: "\u{1F3FD}")!
+        let end = text.unicodeScalars.index(after: start)
+        let edit = toggle(.italic, in: text, selection: start..<end)
+        #expect(edit.text == "a *🏽* b")
+        #expect(edit.text[edit.selection].unicodeScalars.elementsEqual("🏽".unicodeScalars))
+    }
+
+    @Test func selectionFromLongerTextIsClampedNotCrash() {
+        // After an undo the editor may briefly hand back a selection made for
+        // a longer text. toggle() must not crash on it.
+        let longer = "a **word**"
+        let range = longer.range(of: "word")!
+        let edit = toggle(.bold, in: "a word", selection: range)
+        #expect(edit.text.hasPrefix("a "))
+    }
+
     @Test func nonASCIIUnwrap() {
         #expect(apply(.bold, "**👋🏽**", selecting: "👋🏽") == ("👋🏽", "👋🏽"))
     }

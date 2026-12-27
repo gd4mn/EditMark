@@ -13,7 +13,8 @@ struct EditorView: View {
 
     // `@State` is data the view owns itself. SwiftUI keeps it alive between
     // rebuilds of `body`. Here it is the selection (or cursor) in the editor.
-    // The `?` makes it optional: it is nil until the user clicks in the text.
+    // The `?` makes it optional: it is nil while the editor hasn't reported
+    // a selection yet.
     @State private var selection: TextSelection?
 
     var body: some View {
