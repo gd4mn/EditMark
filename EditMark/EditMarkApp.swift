@@ -32,5 +32,9 @@ struct EditMarkApp: App {
             // DocumentGroup knows the document has unsaved changes.
             EditorView(document: file.$document)
         }
+        // Adds the Bold, Italic and Underline items to the Format menu.
+        .commands {
+            FormatCommands()
+        }
     }
 }
