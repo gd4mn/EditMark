@@ -19,6 +19,10 @@ struct EditMarkApp: App {
     // before any window uses them.
     init() {
         Theme.registerFonts()
+        // Give every document its own window, never a tab, even when the
+        // Mac is set to prefer tabs (System Settings ▸ Desktop & Dock).
+        // NSWindow is AppKit's window class; this setting covers them all.
+        NSWindow.allowsAutomaticWindowTabbing = false
     }
 
     // `var body: some Scene` is a computed property: it runs this code each
