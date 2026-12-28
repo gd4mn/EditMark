@@ -102,10 +102,11 @@ struct EditorView: View {
             // with roomy lines (CSS line-height 1.7).
             .font(Theme.type(size: 18))
             .lineSpacing(12)
-            // Hide the editor's own background, so the paper shows through.
+            // Hide the editor's own background and use the editing paper.
             .scrollContentBackground(.hidden)
             .padding(.horizontal, 24)
             .padding(.vertical, 16)
+            .background(Theme.editorPaper)
             // `overlay` draws on top of the view: here, the site's
             // hairline border.
             .overlay {

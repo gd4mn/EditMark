@@ -25,6 +25,10 @@ enum Theme {
     /// The page background: white.
     static let paper = Color.white
 
+    /// The editing area: #f5f5f5, a touch darker than the paper around it,
+    /// so the place to type stands out a little.
+    static let editorPaper = Color(red: 0xf5 / 255, green: 0xf5 / 255, blue: 0xf5 / 255)
+
     // The fonts. Both come with the app (in the Fonts folder) and are free to
     // share under the SIL Open Font License, whose text is alongside them.
 
