@@ -23,6 +23,8 @@ struct EditMarkApp: App {
         // Mac is set to prefer tabs (System Settings ▸ Desktop & Dock).
         // NSWindow is AppKit's window class; this setting covers them all.
         NSWindow.allowsAutomaticWindowTabbing = false
+        // Make every saved file end in .md (see MarkdownExtension.swift).
+        NSDocument.addMarkdownExtensionOnSave()
     }
 
     // `var body: some Scene` is a computed property: it runs this code each
