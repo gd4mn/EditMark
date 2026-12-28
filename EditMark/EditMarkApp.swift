@@ -14,6 +14,13 @@ import SwiftUI
 @main
 struct EditMarkApp: App {
 
+    // `init()` runs once, when the app starts. Writing our own replaces the
+    // one Swift would have written for us. The fonts must be registered
+    // before any window uses them.
+    init() {
+        Theme.registerFonts()
+    }
+
     // `var body: some Scene` is a computed property: it runs this code each
     // time SwiftUI asks for it. `some Scene` means "one specific kind of
     // Scene, which the compiler works out", so we don't have to spell out

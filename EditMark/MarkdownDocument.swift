@@ -63,6 +63,22 @@ struct MarkdownDocument: FileDocument {
         return Data((text + "\n").utf8)
     }
 
+    // The name suggested for a new document: the date and time, to the
+    // minute, as in 2026-12-28-14-05.md. Such names sort in time order, which
+    // suits a folder of dated entries.
+    static func defaultFileName(for date: Date, in timeZone: TimeZone = .current) -> String {
+        // A calendar splits a moment in time into year, month, day and so on,
+        // in the given time zone. Hours come out on a 24-hour clock.
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+        // `String(format:)` fills each `%02d` with a number padded to two
+        // digits (and `%04d` to four). The `!` unwraps each part: they are
+        // optional, but always there because we asked for them above.
+        return String(format: "%04d-%02d-%02d-%02d-%02d.md",
+                      parts.year!, parts.month!, parts.day!, parts.hour!, parts.minute!)
+    }
+
     // Turns the raw bytes of a file into text. It is a separate function so
     // the tests can call it without creating a real file.
     static func decode(_ data: Data) throws -> String {

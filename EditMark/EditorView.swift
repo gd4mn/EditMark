@@ -24,19 +24,81 @@ struct EditorView: View {
     /// The message to show when rebuilding the entries list fails.
     @State private var rebuildError: String?
 
+    /// The message to show when the Save As button fails.
+    @State private var saveError: String?
+
     var body: some View {
-        // `$document.text` and `$selection` are bindings, so the editor can
-        // both show these values and change them as the user types.
-        TextEditor(text: $document.text, selection: $selection)
-            .font(.body.monospaced())
-            // A toolbar with one button per marker. `ForEach` repeats its
-            // content for each value in a list, here every Marker.
-            .toolbar {
+        // The window is laid out as in resources/ui-layout.png: a header,
+        // the editor, then the Save As field. A VStack stacks its contents
+        // from top to bottom; `spacing` is the gap between them, in points.
+        VStack(spacing: 0) {
+            header
+            editor
+            saveAsField
+        }
+        // The website's colours: ink on white paper, with the red-orange
+        // accent on buttons, the cursor and selected text.
+        .background(Theme.paper)
+        .foregroundStyle(Theme.ink)
+        .tint(Theme.accent)
+        // The site has only a light look, so the window always uses it,
+        // even when the Mac is in Dark Mode.
+        .preferredColorScheme(.light)
+        .alert("Couldn't save", isPresented: showing($saveError)) {
+            Button("OK") {}
+        } message: {
+            Text(saveError ?? "")
+        }
+    }
+
+    /// The top row: the EDITMARK logo on the left, the B, I and U buttons on
+    /// the right. An HStack lays its contents out from left to right.
+    private var header: some View {
+        HStack {
+            // A Text placed inside another with `\(...)` keeps its own
+            // style, so MARK is italic and in the accent colour while EDIT
+            // is not, as in the site's headings.
+            Text("EDIT\(Text("MARK").italic().foregroundStyle(Theme.accent))")
+                .font(Theme.display(size: 36).weight(.medium))
+                .tracking(0.4)
+            // A Spacer takes up all the free room, pushing the buttons right.
+            Spacer()
+            // A ControlGroup draws its buttons joined together, as one
+            // control. `ForEach` repeats its content for every Marker.
+            ControlGroup {
                 ForEach(Marker.allCases, id: \.self) { marker in
                     Button(marker.title, systemImage: marker.symbolName) {
                         apply(marker)
                     }
+                    // Show only the icon; the title is still read out by
+                    // VoiceOver and shown as a tooltip.
+                    .labelStyle(.iconOnly)
+                    .help(marker.title)
                 }
+            }
+            .fixedSize()
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 10)
+    }
+
+    /// The editing area, with a thin line above and below it.
+    private var editor: some View {
+        // `$document.text` and `$selection` are bindings, so the editor can
+        // both show these values and change them as the user types.
+        TextEditor(text: $document.text, selection: $selection)
+            // Set like an entry on the site: Courier Prime at 18 points,
+            // with roomy lines (CSS line-height 1.7).
+            .font(Theme.type(size: 18))
+            .lineSpacing(12)
+            // Hide the editor's own background, so the paper shows through.
+            .scrollContentBackground(.hidden)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
+            // `overlay` draws on top of the view: here, the site's
+            // hairline border.
+            .overlay {
+                Rectangle().stroke(Theme.line)
             }
             // Makes `apply` available to the Format menu (FormatCommands.swift)
             // while this window is the active one.
@@ -54,11 +116,49 @@ struct EditorView: View {
                 }
             }
             // Shows `rebuildError` in an alert while it isn't nil.
-            .alert("Couldn't rebuild the entries list", isPresented: showingRebuildError) {
+            .alert("Couldn't rebuild the entries list", isPresented: showing($rebuildError)) {
                 Button("OK") {}
             } message: {
                 Text(rebuildError ?? "")
             }
+    }
+
+    /// The bottom row: a button showing the name the file is saved under.
+    /// Clicking it saves (see QuickSave.swift).
+    private var saveAsField: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            // Small, spaced-out capitals, like the site's labels.
+            Text("Save As:")
+                .font(Theme.type(size: 13))
+                .textCase(.uppercase)
+                .tracking(1.5)
+                .foregroundStyle(Theme.muted)
+            // A TimelineView rebuilds its contents on a schedule: here at the
+            // start of every minute, so a new document's name keeps up with
+            // the clock. `context.date` is the time of each rebuild.
+            TimelineView(.everyMinute) { context in
+                Button {
+                    QuickSave.save { message in saveError = message }
+                } label: {
+                    // Saved: the file's own name. New: the current minute.
+                    Text(fileURL?.lastPathComponent
+                         ?? MarkdownDocument.defaultFileName(for: context.date))
+                        .font(Theme.type(size: 16))
+                        .frame(width: 260)
+                        .padding(.vertical, 6)
+                        // Makes the whole box clickable, not just the text.
+                        .contentShape(Rectangle())
+                        .overlay {
+                            Rectangle().stroke(Theme.ink, lineWidth: 1)
+                        }
+                }
+                .buttonStyle(.plain)
+                .help(fileURL == nil ? "Save under this name" : "Save")
+            }
+        }
+        .padding(.vertical, 12)
+        // Centre the field across the whole width of the window.
+        .frame(maxWidth: .infinity)
     }
 
     /// The rebuild command, or nil (menu item disabled) until the file has
@@ -67,13 +167,13 @@ struct EditorView: View {
         fileURL == nil ? nil : { rebuildEntries() }
     }
 
-    /// A binding that is true while there is an error to show. Closing the
-    /// alert sets it to false, which clears the error.
-    private var showingRebuildError: Binding<Bool> {
+    /// A binding that is true while `error` holds a message to show. Closing
+    /// the alert sets it to false, which clears the message.
+    private func showing(_ error: Binding<String?>) -> Binding<Bool> {
         Binding(
-            get: { rebuildError != nil },
+            get: { error.wrappedValue != nil },
             set: { isShowing in
-                if !isShowing { rebuildError = nil }
+                if !isShowing { error.wrappedValue = nil }
             }
         )
     }

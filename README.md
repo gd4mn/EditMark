@@ -41,7 +41,11 @@ page with the list. It refuses to touch a page that has no marker.
 
 1. `EditMark/EditMarkApp.swift`: where the app starts.
 2. `EditMark/MarkdownDocument.swift`: how a `.md` file is read and saved.
-3. `EditMark/EditorView.swift`: the window's contents and toolbar.
+3. `EditMark/EditorView.swift`: the window's layout (see `resources/ui-layout.png`):
+   the logo and B/I/U buttons, the editor, and the Save As button.
+   `EditMark/Theme.swift` holds the website's fonts (Jost, Courier Prime,
+   bundled in `EditMark/Fonts/`) and colours; `EditMark/QuickSave.swift` is
+   the one-click save, which names a new file after the current minute.
 4. `EditMark/FormatCommands.swift`: the Format menu and its shortcuts.
 5. `EditMark/Formatting.swift`: the logic that adds and removes markers.
 6. `EditMark/EntriesList.swift` and `EntriesCommands.swift`: the index.html entries list.

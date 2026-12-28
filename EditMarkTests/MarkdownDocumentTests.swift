@@ -43,4 +43,13 @@ struct MarkdownDocumentTests {
     func encodeEmpty() {
         #expect(MarkdownDocument.encode("") == Data())
     }
+
+    @Test("A new document is named after the date and time, to the minute")
+    func defaultFileName() {
+        // 2026-03-04 05:06:59 UTC. Single-digit parts get a leading zero,
+        // and the seconds are left out.
+        let date = Date(timeIntervalSince1970: 1_772_600_819)
+        let name = MarkdownDocument.defaultFileName(for: date, in: TimeZone(identifier: "UTC")!)
+        #expect(name == "2026-03-04-05-06.md")
+    }
 }
