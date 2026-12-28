@@ -60,4 +60,14 @@ build and test it from the command line:
 xcodebuild -project EditMark.xcodeproj -scheme EditMark -destination 'platform=macOS' test
 ```
 
-It needs macOS 26 or later and no third-party packages.
+It needs macOS 26 or later, and the Notification Library checked out beside
+it (`../NotificationLibrary`), whose Swift package it uses for the testing sign.
+
+## Testing sign
+
+When Claude tests EditMark, it starts it with the red "Claudette testing" sign
+in the header, so you know to keep your hands off that window:
+
+```sh
+open build/Build/Products/Debug/EditMark.app --args --claudette
+```

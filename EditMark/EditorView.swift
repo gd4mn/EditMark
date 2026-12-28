@@ -1,5 +1,9 @@
 // The editor: what you see inside each window.
 import SwiftUI
+// The Notification Library (../NotificationLibrary/swift), for the testing
+// sign. A Swift package is added to the project once, then imported like
+// Apple's own frameworks.
+import NotificationLibrary
 
 // In SwiftUI a view is a struct that conforms to `View` and describes what
 // should be on screen in its `body`. SwiftUI rebuilds the body whenever the
@@ -62,7 +66,14 @@ struct EditorView: View {
                 .font(Theme.display(size: 36).weight(.medium))
                 .tracking(0.4)
             // A Spacer takes up all the free room, pushing the buttons right.
-            Spacer()
+            // While Claude is testing the app, the red "Claudette testing"
+            // sign fills that room instead, so nobody types in that window.
+            if Self.testing {
+                TestingSign()
+                    .padding(.horizontal, 24)
+            } else {
+                Spacer()
+            }
             // A ControlGroup draws its buttons joined together, as one
             // control. `ForEach` repeats its content for every Marker.
             ControlGroup {
@@ -160,6 +171,11 @@ struct EditorView: View {
         // Centre the field across the whole width of the window.
         .frame(maxWidth: .infinity)
     }
+
+    /// Whether this run shows the testing sign: started with
+    /// `open EditMark.app --args --claudette`, or with `-EditMarkTesting YES`.
+    /// A `static let` is worked out once, the first time it is used.
+    static let testing = TestingSign.isRequested(defaultsKey: "EditMarkTesting")
 
     /// The rebuild command, or nil (menu item disabled) until the file has
     /// been saved somewhere.
